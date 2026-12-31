@@ -62,23 +62,30 @@ function terlaluSeringGagal($username, $ip)
     return $gagalAkun >= BATAS_GAGAL_PER_AKUN || $gagalIp >= BATAS_GAGAL_PER_IP;
 }
 
-kepala('Masuk');
+kepala('Masuk', 'auth-halaman');
 ?>
-<div class="admin-atas"><h1>Masuk</h1></div>
-<?php tampilkanGalat($galat) ?>
+<section class="auth-kartu" aria-labelledby="auth-judul">
+  <h1 class="auth-judul" id="auth-judul">Masuk</h1>
+  <p class="auth-sub">Masuk untuk mengakses jadwal pelatihan Anda.</p>
+  <?php tampilkanGalat($galat) ?>
 
-<form method="post" class="isian sempit">
-  <?= inputCsrf() ?>
-  <div>
-    <label for="username">Username</label>
-    <input id="username" name="username" value="<?= e($username) ?>" maxlength="50"
-           autocomplete="username" autocapitalize="none" required autofocus>
-  </div>
-  <div>
-    <label for="sandi">Kata sandi</label>
-    <input type="password" id="sandi" name="sandi" autocomplete="current-password" required>
-  </div>
-  <div class="aksi"><button class="tombol utama">Masuk</button></div>
-  <p>Belum punya akun? <a href="daftar.php?lanjut=<?= e(urlencode($lanjut)) ?>">Daftar</a></p>
-</form>
+  <form method="post" class="auth-form">
+    <?= inputCsrf() ?>
+    <div class="auth-bidang">
+      <label for="username">Username</label>
+      <input id="username" name="username" value="<?= e($username) ?>" maxlength="50"
+             autocomplete="username" autocapitalize="none" required autofocus>
+    </div>
+    <div class="auth-bidang">
+      <label for="sandi">Kata sandi</label>
+      <div class="auth-sandi">
+        <input type="password" id="sandi" name="sandi" autocomplete="current-password" required>
+        <button type="button" class="auth-sandi-tombol" aria-controls="sandi"
+                aria-pressed="false" aria-label="Tampilkan kata sandi" hidden>Lihat</button>
+      </div>
+    </div>
+    <button class="auth-tombol">Masuk</button>
+  </form>
+  <p class="auth-alih">Belum punya akun? <a href="daftar.php?lanjut=<?= e(urlencode($lanjut)) ?>">Daftar</a></p>
+</section>
 <?php kaki() ?>

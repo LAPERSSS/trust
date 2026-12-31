@@ -42,9 +42,14 @@ $daftarJenis = kueri('SELECT id, nama, warna FROM jenis ORDER BY id')->fetchAll(
 <header class="kepala">
   <div class="wadah">
     <div class="kepala-atas">
-      <a class="merek" href="index.php">
-        <strong>TRUST</strong> <span>Jadwal pelatihan <?= e(NAMA_INSTANSI) ?></span>
-      </a>
+      <div class="kepala-merek">
+        <a class="merek" href="index.php">
+          <strong>TRUST</strong> <span>Jadwal pelatihan <?= e(NAMA_INSTANSI) ?></span>
+        </a>
+        <?php if ($saya && $saya['peran'] === 'admin'): ?>
+        <span class="nav-admin-badge">Mode admin</span>
+        <?php endif ?>
+      </div>
       <nav class="menu" aria-label="Akun"><?php menu() ?></nav>
     </div>
     <div class="kini">

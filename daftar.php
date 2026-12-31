@@ -53,37 +53,46 @@ if (adaKiriman()) {
 }
 
 $judul = $adminPertama ? 'Buat admin pertama' : 'Daftar akun';
-kepala($judul);
+kepala($judul, 'auth-halaman');
 ?>
-<div class="admin-atas"><h1><?= $judul ?></h1></div>
-<?php tampilkanGalat($galat) ?>
+<section class="auth-kartu" aria-labelledby="auth-judul">
+  <h1 class="auth-judul" id="auth-judul"><?= $judul ?></h1>
+  <p class="auth-sub">Buat akun untuk mengakses jadwal pelatihan.</p>
+  <?php tampilkanGalat($galat) ?>
 
-<form method="post" class="isian sempit">
-  <?= inputCsrf() ?>
-  <div>
-    <label for="nama">Nama lengkap</label>
-    <input id="nama" name="nama" value="<?= e($nama) ?>" maxlength="100" autocomplete="name" required autofocus>
-  </div>
-  <div>
-    <label for="username">Username</label>
-    <input id="username" name="username" value="<?= e($username) ?>" maxlength="50"
-           autocomplete="username" autocapitalize="none" required>
-  </div>
-  <div>
-    <label for="sandi">Kata sandi</label>
-    <input type="password" id="sandi" name="sandi" minlength="10" maxlength="72"
-           autocomplete="new-password" aria-describedby="petunjuk-sandi" required>
-    <p class="petunjuk" id="petunjuk-sandi">Minimal 10 karakter.</p>
-  </div>
-  <div>
-    <label for="ulang">Ulangi kata sandi</label>
-    <input type="password" id="ulang" name="ulang" autocomplete="new-password" required>
-  </div>
-  <div class="aksi">
-    <button class="tombol utama"><?= $adminPertama ? 'Buat admin' : 'Daftar' ?></button>
-  </div>
+  <form method="post" class="auth-form">
+    <?= inputCsrf() ?>
+    <div class="auth-bidang">
+      <label for="nama">Nama lengkap</label>
+      <input id="nama" name="nama" value="<?= e($nama) ?>" maxlength="100" autocomplete="name" required autofocus>
+    </div>
+    <div class="auth-bidang">
+      <label for="username">Username</label>
+      <input id="username" name="username" value="<?= e($username) ?>" maxlength="50"
+             autocomplete="username" autocapitalize="none" required>
+    </div>
+    <div class="auth-bidang">
+      <label for="sandi">Kata sandi</label>
+      <div class="auth-sandi">
+        <input type="password" id="sandi" name="sandi" minlength="10" maxlength="72"
+               autocomplete="new-password" aria-describedby="petunjuk-sandi" required>
+        <button type="button" class="auth-sandi-tombol" aria-controls="sandi"
+                aria-pressed="false" aria-label="Tampilkan kata sandi" hidden>Lihat</button>
+      </div>
+      <p class="petunjuk" id="petunjuk-sandi">Minimal 10 karakter.</p>
+    </div>
+    <div class="auth-bidang">
+      <label for="ulang">Ulangi kata sandi</label>
+      <div class="auth-sandi">
+        <input type="password" id="ulang" name="ulang" autocomplete="new-password" required>
+        <button type="button" class="auth-sandi-tombol" aria-controls="ulang"
+                aria-pressed="false" aria-label="Tampilkan kata sandi" hidden>Lihat</button>
+      </div>
+    </div>
+    <button class="auth-tombol"><?= $adminPertama ? 'Buat admin' : 'Daftar' ?></button>
+  </form>
   <?php if (!$adminPertama): ?>
-  <p>Sudah punya akun? <a href="masuk.php">Masuk</a></p>
+  <p class="auth-alih">Sudah punya akun? <a href="masuk.php">Masuk</a></p>
   <?php endif ?>
-</form>
+</section>
 <?php kaki() ?>

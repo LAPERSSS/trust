@@ -81,6 +81,12 @@ button:focus:not(:focus-visible) {
   gap: 16px;
   padding: 16px 0;
 }
+.kepala-merek {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
 .merek:hover {
   text-decoration: none;
 }
@@ -108,6 +114,28 @@ button:focus:not(:focus-visible) {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.kepala .menu a,
+.kepala .menu button {
+  color: #dde7f0;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.kepala .menu a:hover,
+.kepala .menu button:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.kepala .menu a:focus-visible,
+.kepala .menu button:focus-visible {
+  outline: 2px solid #c6d6e6;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.kepala .nav-admin-group + a {
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  padding-left: 18px;
 }
 .menu form {
   margin: 0;
@@ -585,6 +613,97 @@ button:focus:not(:focus-visible) {
 .admin-kepala a,
 .admin-kepala button {
   color: #fff;
+  text-decoration: none;
+}
+.admin-kepala .menu a {
+  color: #dde7f0;
+  text-decoration: none;
+  padding: 8px 0;
+  transition: color 0.15s ease;
+}
+.admin-kepala a:hover,
+.admin-kepala .menu a:hover,
+.admin-kepala .menu button:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.admin-kepala .menu a.aktif {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.admin-kepala a:focus-visible,
+.admin-kepala button:focus-visible {
+  outline: 2px solid #c6d6e6;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.admin-kepala.is-admin-mode {
+  border-bottom: 2px solid #f59e0b;
+}
+.nav-admin-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 4px;
+}
+.nav-admin-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 3px 10px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 7px;
+}
+.menu .nav-admin-group a,
+.kepala .menu .nav-admin-group a,
+.admin-kepala .nav-admin-group a {
+  padding: 5px 6px;
+  color: rgba(253, 230, 138, 0.82);
+  text-decoration: none;
+  border-radius: 4px;
+}
+.menu .nav-admin-group a:hover,
+.menu .nav-admin-group a:focus-visible,
+.kepala .menu .nav-admin-group a:hover,
+.kepala .menu .nav-admin-group a:focus-visible,
+.admin-kepala .nav-admin-group a:hover,
+.admin-kepala .nav-admin-group a:focus-visible {
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  text-decoration: underline;
+  text-decoration-color: rgba(251, 191, 36, 0.7);
+  text-underline-offset: 4px;
+}
+.menu .nav-admin-group a:focus-visible,
+.kepala .menu .nav-admin-group a:focus-visible,
+.admin-kepala .nav-admin-group a:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.admin-kepala.is-admin-mode .nav-admin-group {
+  border-color: rgba(251, 191, 36, 0.6);
+}
+.menu .nav-admin-group a.aktif,
+.menu .nav-admin-group a[aria-current="page"],
+.admin-kepala .nav-admin-group a.aktif,
+.admin-kepala .nav-admin-group a[aria-current="page"] {
+  color: #fef3c7;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #fbbf24;
+  text-underline-offset: 5px;
 }
 .admin-kepala .menu {
   margin-left: auto;
@@ -738,6 +857,9 @@ button:focus:not(:focus-visible) {
 }
 
 @media (max-width: 760px) {
+  .admin-kepala .wadah {
+    gap: 4px 16px;
+  }
   .kepala {
     padding-bottom: 60px;
   }
@@ -755,9 +877,21 @@ button:focus:not(:focus-visible) {
   .menu {
     justify-content: flex-start;
   }
+  .kepala .menu {
+    gap: 6px 14px;
+  }
+  .kepala .nav-admin-group + a {
+    border-left: 0;
+    padding-left: 0;
+  }
   .admin-kepala .menu {
     margin-left: 0;
     width: 100%;
+    gap: 6px 14px;
+  }
+  .nav-admin-group {
+    padding: 3px 8px;
+    gap: 2px 10px;
   }
   .kini {
     grid-template-columns: 1fr;
@@ -853,5 +987,163 @@ button:focus:not(:focus-visible) {
   .tampilan,
   .kaki {
     display: none !important;
+  }
+}
+
+.auth-halaman {
+  min-height: calc(100dvh - 58px);
+  display: flex;
+  flex-direction: column;
+  padding: 32px 20px 48px;
+}
+.auth-kartu {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(21, 36, 47, 0.06);
+  padding: 30px;
+}
+.auth-judul {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--tinta);
+  margin: 0 0 6px;
+}
+.auth-sub {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--redup);
+  margin: 0 0 22px;
+}
+.auth-kartu .galat,
+.auth-kartu .kabar {
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 0 0 18px;
+}
+.auth-kartu .galat {
+  border: 1px solid #f0c2c7;
+}
+.auth-kartu .kabar {
+  border: 1px solid #b8dec3;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-bidang label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tinta);
+  margin: 0 0 6px;
+}
+.auth-bidang input {
+  width: 100%;
+  height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--tinta);
+  background: #fff;
+  border: 1px solid #8a99a5;
+  border-radius: 7px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.auth-bidang input:focus,
+.auth-bidang input:focus-visible {
+  outline: none;
+  border-color: var(--biru);
+  box-shadow: 0 0 0 3px rgba(27, 74, 122, 0.16);
+}
+.auth-sandi {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.auth-sandi.berisi input {
+  padding-right: 98px;
+}
+.auth-sandi-tombol {
+  position: absolute;
+  right: 6px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--biru);
+  border-radius: 5px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.auth-sandi-tombol:hover {
+  background: var(--libur);
+  color: var(--biru-tua);
+}
+.auth-sandi-tombol:focus-visible {
+  outline: 2px solid var(--biru);
+  outline-offset: 1px;
+}
+.auth-tombol {
+  width: 100%;
+  height: 44px;
+  margin-top: 4px;
+  padding: 0 16px;
+  background: var(--biru);
+  border: 1px solid var(--biru);
+  border-radius: 7px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.auth-tombol:hover {
+  background: var(--biru-tua);
+  border-color: var(--biru-tua);
+}
+.auth-tombol:focus-visible {
+  outline: 2px solid var(--biru);
+  outline-offset: 2px;
+}
+.auth-tombol:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.auth-alih {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--garis);
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--redup);
+}
+.auth-alih a {
+  display: inline-block;
+  padding: 6px 4px;
+  font-weight: 600;
+  color: var(--biru);
+  text-decoration: none;
+}
+.auth-alih a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-alih a:focus-visible {
+  outline: 2px solid var(--biru);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+@media (max-width: 480px) {
+  .auth-halaman {
+    padding: 20px 16px 36px;
+  }
+  .auth-kartu {
+    padding: 22px 20px;
   }
 }

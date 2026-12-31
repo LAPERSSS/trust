@@ -1,34 +1,53 @@
 <?php
 
-function menu()
+function sedangDiAdmin()
 {
-    $pengguna = penggunaAktif();
+    $skrip = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    return (bool) preg_match('#(?:^|/)admin/(?:index|form|pengguna)\.php$#', $skrip);
+}
 
-    if (!$pengguna) {
-        $tautan = ['masuk.php' => 'Masuk', 'daftar.php' => 'Daftar'];
-    } else {
-        $tautan = ['jadwal-saya.php' => 'Jadwal saya', 'akun.php' => 'Akun'];
-        if ($pengguna['peran'] === 'admin') {
-            $tautan = ['admin/index.php' => 'Kelola jadwal', 'admin/pengguna.php' => 'Pengguna'] + $tautan;
-        }
-    }
-
+function renderTautanMenu($tautan, $skrip)
+{
     foreach ($tautan as $alamat => $label) {
-        echo '<a href="' . AKAR . $alamat . '">' . $label . '</a>';
-    }
-
-    if ($pengguna) {
-        echo '<form method="post" action="' . AKAR . 'keluar.php">';
-        echo inputCsrf();
-        echo '<button>Keluar</button>';
-        echo '</form>';
+        $pola = '#(?:^|/)' . preg_quote($alamat, '#') . '$#';
+        $aktif = (bool) preg_match($pola, $skrip);
+        if (!$aktif && $alamat === 'admin/index.php') {
+            $aktif = (bool) preg_match('#(?:^|/)admin/form\.php$#', $skrip);
+        }
+        $atribut = $aktif ? ' class="aktif" aria-current="page"' : '';
+        echo '<a href="' . AKAR . $alamat . '"' . $atribut . '>' . $label . '</a>';
     }
 }
 
-function kepala($judul)
+function menu()
+{
+    $pengguna = penggunaAktif();
+    $skrip = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+
+    if (!$pengguna) {
+        renderTautanMenu(['masuk.php' => 'Masuk', 'daftar.php' => 'Daftar'], $skrip);
+        return;
+    }
+
+    if ($pengguna['peran'] === 'admin') {
+        echo '<div class="nav-admin-group" aria-label="Menu admin">';
+        renderTautanMenu(['admin/index.php' => 'Kelola jadwal', 'admin/pengguna.php' => 'Pengguna'], $skrip);
+        echo '</div>';
+    }
+
+    renderTautanMenu(['jadwal-saya.php' => 'Jadwal saya', 'akun.php' => 'Akun'], $skrip);
+
+    echo '<form method="post" action="' . AKAR . 'keluar.php">';
+    echo inputCsrf();
+    echo '<button>Keluar</button>';
+    echo '</form>';
+}
+
+function kepala($judul, $kelasMain = 'wadah admin')
 {
     $kabar = $_SESSION['kabar'] ?? '';
     unset($_SESSION['kabar']);
+    $modeAdmin = sedangDiAdmin();
     ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -41,14 +60,17 @@ function kepala($judul)
   <link rel="stylesheet" href="<?= AKAR ?>assets/css/style.css">
 </head>
 <body>
-<header class="admin-kepala">
+<header class="admin-kepala<?= $modeAdmin ? ' is-admin-mode' : '' ?>">
   <div class="wadah">
     <strong>TRUST (prototipe)</strong>
+    <?php if ($modeAdmin): ?>
+      <span class="nav-admin-badge">Mode admin</span>
+    <?php endif ?>
     <a href="<?= AKAR ?>index.php">Lihat jadwal</a>
     <nav class="menu" aria-label="Akun"><?php menu() ?></nav>
   </div>
 </header>
-<main class="wadah admin">
+<main class="<?= e($kelasMain) ?>">
 <?php if ($kabar): ?>
   <p class="kabar" role="status"><?= e($kabar) ?></p>
 <?php endif;
@@ -56,7 +78,11 @@ function kepala($judul)
 
 function kaki()
 {
-    echo '</main></body></html>';
+    echo '</main>';
+    echo '<script>';
+    echo "document.querySelectorAll('.auth-sandi-tombol').forEach(function(b){var i=document.getElementById(b.getAttribute('aria-controls'));if(!i)return;var w=b.closest('.auth-sandi');function sync(){var ada=i.value.length>0;b.hidden=!ada;if(w)w.classList.toggle('berisi',ada);if(!ada){i.type='password';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Tampilkan kata sandi');b.textContent='Lihat';}}b.addEventListener('click',function(){var t=i.type==='password';i.type=t?'text':'password';b.setAttribute('aria-pressed',String(t));b.setAttribute('aria-label',t?'Sembunyikan kata sandi':'Tampilkan kata sandi');b.textContent=t?'Sembunyikan':'Lihat';});i.addEventListener('input',sync);window.addEventListener('pageshow',sync);sync();});";
+    echo '</script>';
+    echo '</body></html>';
 }
 
 function tampilkanGalat($galat)
