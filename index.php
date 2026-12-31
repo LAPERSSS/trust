@@ -26,7 +26,8 @@ $daftarJenis = kueri('SELECT id, nama, warna FROM jenis ORDER BY id')->fetchAll(
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TRUST: Jadwal Pelatihan</title>
+  <title>TRUST | Training Schedule System - Badan Pengembangan Sumber Daya Manusia Daerah Provinsi Jawa Tengah</title>
+  <link rel="icon" type="image/png" href="assets/img/logo-provinsi-jawa-tengah.png">
   <link rel="stylesheet" href="assets/vendor/bootstrap.min.css">
   <link rel="stylesheet" href="assets/vendor/fullcalendar.min.css">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -44,7 +45,12 @@ $daftarJenis = kueri('SELECT id, nama, warna FROM jenis ORDER BY id')->fetchAll(
     <div class="kepala-atas">
       <div class="kepala-merek">
         <a class="merek" href="index.php">
-          <strong>TRUST</strong> <span>Jadwal pelatihan <?= e(NAMA_INSTANSI) ?></span>
+          <img class="hero-brand-logo" src="assets/img/logo-provinsi-jawa-tengah.png" alt="Logo Provinsi Jawa Tengah">
+          <span class="hero-brand-divider" aria-hidden="true"></span>
+          <span class="hero-brand-text">
+            <span class="hero-brand-label">Jadwal Pelatihan</span>
+            <span class="hero-brand-name"><?= e(NAMA_INSTANSI) ?></span>
+          </span>
         </a>
         <?php if ($saya && $saya['peran'] === 'admin'): ?>
         <span class="nav-admin-badge">Mode admin</span>

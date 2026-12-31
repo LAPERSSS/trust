@@ -24,6 +24,8 @@ function menu()
     $pengguna = penggunaAktif();
     $skrip = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 
+    renderTautanMenu(['index.php' => 'Lihat jadwal'], $skrip);
+
     if (!$pengguna) {
         renderTautanMenu(['masuk.php' => 'Masuk', 'daftar.php' => 'Daftar'], $skrip);
         return;
@@ -55,18 +57,29 @@ function kepala($judul, $kelasMain = 'wadah admin')
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title><?= e($judul) ?> - TRUST</title>
+  <title>TRUST | Training Schedule System - Badan Pengembangan Sumber Daya Manusia Daerah Provinsi Jawa Tengah</title>
+  <link rel="icon" type="image/png" href="<?= AKAR ?>assets/img/logo-provinsi-jawa-tengah.png">
   <link rel="stylesheet" href="<?= AKAR ?>assets/vendor/bootstrap.min.css">
   <link rel="stylesheet" href="<?= AKAR ?>assets/css/style.css">
 </head>
 <body>
 <header class="admin-kepala<?= $modeAdmin ? ' is-admin-mode' : '' ?>">
   <div class="wadah">
-    <strong>TRUST (prototipe)</strong>
-    <?php if ($modeAdmin): ?>
-      <span class="nav-admin-badge">Mode admin</span>
-    <?php endif ?>
-    <a href="<?= AKAR ?>index.php">Lihat jadwal</a>
+    <div class="kepala-merek">
+      <a class="merek" href="<?= AKAR ?>index.php">
+        <img class="hero-brand-logo" src="<?= AKAR ?>assets/img/logo-provinsi-jawa-tengah.png" alt="Logo Provinsi Jawa Tengah">
+        <span class="hero-brand-divider" aria-hidden="true"></span>
+        <span class="hero-brand-text">
+          <span class="hero-brand-label-row">
+            <span class="hero-brand-label">Jadwal Pelatihan</span>
+            <?php if ($modeAdmin): ?>
+              <span class="nav-admin-badge">Mode admin</span>
+            <?php endif ?>
+          </span>
+          <span class="hero-brand-name"><?= e(NAMA_INSTANSI) ?></span>
+        </span>
+      </a>
+    </div>
     <nav class="menu" aria-label="Akun"><?php menu() ?></nav>
   </div>
 </header>
