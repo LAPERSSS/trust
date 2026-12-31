@@ -175,5 +175,6 @@ $daftarJenis = kueri('SELECT id, nama, warna FROM jenis ORDER BY id')->fetchAll(
 <script src="assets/vendor/fullcalendar.min.js"></script>
 <script src="assets/vendor/fullcalendar.id.js"></script>
 <script src="assets/js/script.js"></script>
+<?php modalKeluar() ?>
 </body>
 </html>
