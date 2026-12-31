@@ -32,12 +32,15 @@ CREATE TABLE pelatihan (
 ) ENGINE=InnoDB;
 
 CREATE TABLE pengguna (
-  id       INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
-  nama     VARCHAR(100) NOT NULL DEFAULT '',
-  username VARCHAR(50)  NOT NULL UNIQUE,
-  sandi    VARCHAR(255) NOT NULL,
-  peran    ENUM('admin','user') NOT NULL DEFAULT 'user',
-  dibuat   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  id            INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  nama          VARCHAR(100) NOT NULL DEFAULT '',
+  jenis_kelamin ENUM('L', 'P') NULL DEFAULT NULL,
+  tanggal_lahir DATE NULL DEFAULT NULL,
+  nip           VARCHAR(18) NULL DEFAULT NULL COMMENT '18-digit ASN NIP, digits only',
+  username      VARCHAR(50)  NOT NULL UNIQUE,
+  sandi         VARCHAR(255) NOT NULL,
+  peran         ENUM('admin','user') NOT NULL DEFAULT 'user',
+  dibuat        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 CREATE TABLE simpanan (

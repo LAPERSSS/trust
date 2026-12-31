@@ -3,8 +3,53 @@ require __DIR__ . '/inc/sesi.php';
 
 $saya = wajibMasuk();
 $galat = [];
+$galatProfil = [];
+$editProfil = false;
+$suksesProfil = dariGet('profil') === 'tersimpan';
 
-if (adaKiriman()) {
+$bulanId = [
+    1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+
+if (adaKiriman() && dariPost('aksi') === 'simpan_profil') {
+    $jkInput = trim(dariPost('jenis_kelamin'));
+    $hariInput = (int) dariPost('tgl_hari');
+    $bulanInput = (int) dariPost('tgl_bulan');
+    $tahunInput = (int) dariPost('tgl_tahun');
+    $nipInput = trim(dariPost('nip'));
+
+    if ($jkInput !== 'L' && $jkInput !== 'P') {
+        $galatProfil[] = 'Pilih jenis kelamin.';
+    }
+
+    $tglFormat = '';
+    if (
+        $hariInput < 1 || $bulanInput < 1 || $tahunInput < 1940 ||
+        !checkdate($bulanInput, $hariInput, $tahunInput)
+    ) {
+        $galatProfil[] = 'Tanggal lahir tidak valid.';
+    } else {
+        $tglFormat = sprintf('%04d-%02d-%02d', $tahunInput, $bulanInput, $hariInput);
+        if ($tglFormat > date('Y-m-d')) {
+            $galatProfil[] = 'Tanggal lahir tidak boleh melebihi hari ini.';
+        }
+    }
+
+    if (!preg_match('/^\d{18}$/', $nipInput)) {
+        $galatProfil[] = 'NIP harus berisi 18 digit angka tanpa spasi.';
+    }
+
+    if (!$galatProfil) {
+        kueri(
+            'UPDATE pengguna SET jenis_kelamin = ?, tanggal_lahir = ?, nip = ? WHERE id = ?',
+            [$jkInput, $tglFormat, $nipInput, $saya['id']]
+        );
+        alihkan('akun.php?profil=tersimpan#profil');
+    }
+
+    $editProfil = true;
+} elseif (adaKiriman()) {
     $galat = periksaSandiBaru(dariPost('sandi'), dariPost('ulang'));
     if (!password_verify(dariPost('lama'), $saya['sandi'])) {
         $galat[] = 'Kata sandi lama salah.';
@@ -48,18 +93,27 @@ if ($jenisKelaminKode === 'L') {
 }
 
 $tanggalLahirTeks = '';
+$savedHari = 0;
+$savedBulan = 0;
+$savedTahun = 0;
 if ($tanggalLahirMentah !== '') {
     $tglObj = DateTimeImmutable::createFromFormat('Y-m-d', $tanggalLahirMentah);
     if ($tglObj && $tglObj->format('Y-m-d') === $tanggalLahirMentah) {
-        $bulanId = [
-            1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
-        ];
-        $tanggalLahirTeks = (int) $tglObj->format('j') . ' ' . $bulanId[(int) $tglObj->format('n')] . ' ' . $tglObj->format('Y');
+        $savedHari = (int) $tglObj->format('j');
+        $savedBulan = (int) $tglObj->format('n');
+        $savedTahun = (int) $tglObj->format('Y');
+        $tanggalLahirTeks = $savedHari . ' ' . $bulanId[$savedBulan] . ' ' . $savedTahun;
     }
 }
 
-$tabSandi = !empty($galat) || dariGet('tab') === 'sandi';
+$profilLengkap = $jenisKelaminKode !== '' && $tanggalLahirTeks !== '' && $nip !== '';
+$formJk = $editProfil ? trim(dariPost('jenis_kelamin')) : $jenisKelaminKode;
+$formHari = $editProfil ? (int) dariPost('tgl_hari') : $savedHari;
+$formBulan = $editProfil ? (int) dariPost('tgl_bulan') : $savedBulan;
+$formTahun = $editProfil ? (int) dariPost('tgl_tahun') : $savedTahun;
+$formNip = $editProfil ? trim(dariPost('nip')) : $nip;
+
+$tabSandi = !empty($galat) || (dariGet('tab') === 'sandi' && !$editProfil && !$suksesProfil);
 
 kepala('Akun', 'wadah admin account-page');
 ?>
@@ -85,10 +139,20 @@ kepala('Akun', 'wadah admin account-page');
 
   <section class="account-main-card">
     <div class="account-panel" role="tabpanel" id="panel-profil" aria-labelledby="tab-profil"<?= $tabSandi ? ' hidden' : '' ?>>
-      <div class="account-panel-head">
-        <h2 class="account-panel-title">Informasi profil</h2>
-        <p class="account-panel-note">Data akun Anda ditampilkan dalam mode baca-saja.</p>
+      <div class="account-panel-head account-panel-head--row">
+        <div>
+          <h2 class="account-panel-title">Informasi profil</h2>
+          <p class="account-panel-note">Data akun Anda. Lengkapi jenis kelamin, tanggal lahir, dan NIP Anda.</p>
+        </div>
+        <button type="button" id="btn-edit-profil"
+                class="<?= $profilLengkap ? 'account-btn-outline' : 'account-btn-primary' ?>"<?= $editProfil ? ' hidden' : '' ?>>
+          <?= $profilLengkap ? 'Ubah profil' : 'Lengkapi profil' ?>
+        </button>
       </div>
+      <?php if ($suksesProfil): ?>
+        <p class="kabar" role="status">Profil berhasil disimpan.</p>
+      <?php endif ?>
+      <?php tampilkanGalat($galatProfil) ?>
       <div class="account-profile">
     <div class="account-photo">
       <?php if ($foto !== ''): ?>
@@ -99,7 +163,8 @@ kepala('Akun', 'wadah admin account-page');
       <?php endif ?>
     </div>
 
-    <dl class="account-details">
+    <div class="account-profile-body">
+    <dl class="account-details" id="profil-view"<?= $editProfil ? ' hidden' : '' ?>>
       <div class="account-detail-row">
         <dt>Username</dt>
         <dd><?= e($saya['username']) ?></dd>
@@ -121,6 +186,74 @@ kepala('Akun', 'wadah admin account-page');
         <dd><?= $nip !== '' ? '<span class="account-nip">' . e($nip) . '</span>' : '<span class="account-empty">Belum diisi</span>' ?></dd>
       </div>
     </dl>
+
+    <form method="post" class="account-edit-form" id="profil-edit"<?= $editProfil ? '' : ' hidden' ?>>
+      <?= inputCsrf() ?>
+      <input type="hidden" name="aksi" value="simpan_profil">
+
+      <dl class="account-details account-details--compact">
+        <div class="account-detail-row">
+          <dt>Username</dt>
+          <dd><?= e($saya['username']) ?></dd>
+        </div>
+        <div class="account-detail-row">
+          <dt>Nama lengkap</dt>
+          <dd><?= $namaLengkap !== '' ? e($namaLengkap) : '<span class="account-empty">Belum diisi</span>' ?></dd>
+        </div>
+      </dl>
+
+      <div class="account-field">
+        <span class="account-label" id="lbl-jk">Jenis kelamin</span>
+        <div class="account-gender-toggle" role="radiogroup" aria-labelledby="lbl-jk">
+          <label class="account-gender-opt">
+            <input type="radio" name="jenis_kelamin" value="L"<?= $formJk === 'L' ? ' checked' : '' ?> required>
+            <span>Laki-laki</span>
+          </label>
+          <label class="account-gender-opt">
+            <input type="radio" name="jenis_kelamin" value="P"<?= $formJk === 'P' ? ' checked' : '' ?>>
+            <span>Perempuan</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="account-field">
+        <label class="account-label" for="tgl_hari">Tanggal lahir</label>
+        <div class="account-date-grid">
+          <select id="tgl_hari" name="tgl_hari" class="account-select" aria-label="Tanggal lahir" required>
+            <option value="">Tanggal</option>
+            <?php for ($h = 1; $h <= 31; $h++): ?>
+            <option value="<?= $h ?>"<?= $formHari === $h ? ' selected' : '' ?>><?= $h ?></option>
+            <?php endfor ?>
+          </select>
+          <select id="tgl_bulan" name="tgl_bulan" class="account-select" aria-label="Bulan lahir" required>
+            <option value="">Bulan</option>
+            <?php foreach ($bulanId as $num => $namaBulan): ?>
+            <option value="<?= $num ?>"<?= $formBulan === $num ? ' selected' : '' ?>><?= $namaBulan ?></option>
+            <?php endforeach ?>
+          </select>
+          <select id="tgl_tahun" name="tgl_tahun" class="account-select" aria-label="Tahun lahir" required>
+            <option value="">Tahun</option>
+            <?php for ($t = (int) date('Y'); $t >= 1940; $t--): ?>
+            <option value="<?= $t ?>"<?= $formTahun === $t ? ' selected' : '' ?>><?= $t ?></option>
+            <?php endfor ?>
+          </select>
+        </div>
+      </div>
+
+      <div class="account-field">
+        <label class="account-label" for="nip">NIP</label>
+        <input type="text" id="nip" name="nip" class="account-input account-nip"
+               inputmode="numeric" autocomplete="off" maxlength="18" pattern="[0-9]{18}"
+               placeholder="Contoh: 199505122020121001" value="<?= e($formNip) ?>" required>
+        <p class="petunjuk">Masukkan 18 digit angka tanpa spasi.</p>
+      </div>
+
+      <div class="account-edit-actions">
+        <button type="submit" class="account-btn-primary account-btn-lg">Simpan profil</button>
+        <button type="button" id="btn-batal-profil" class="account-btn-outline account-btn-lg">Batal</button>
+      </div>
+    </form>
+    </div>
     </div>
   </div>
 
@@ -197,6 +330,49 @@ kepala('Akun', 'wadah admin account-page');
       }
     });
   });
+
+  var btnEdit = document.getElementById('btn-edit-profil');
+  var btnCancel = document.getElementById('btn-batal-profil');
+  var viewEl = document.getElementById('profil-view');
+  var formEl = document.getElementById('profil-edit');
+  if (btnEdit && btnCancel && viewEl && formEl) {
+    btnEdit.addEventListener('click', function () {
+      viewEl.hidden = true;
+      btnEdit.hidden = true;
+      formEl.hidden = false;
+      var first = formEl.querySelector('input, select');
+      if (first) first.focus();
+    });
+    btnCancel.addEventListener('click', function () {
+      formEl.reset();
+      syncDays();
+      formEl.hidden = true;
+      viewEl.hidden = false;
+      btnEdit.hidden = false;
+      btnEdit.focus();
+    });
+  }
+
+  var selDay = document.getElementById('tgl_hari');
+  var selMonth = document.getElementById('tgl_bulan');
+  var selYear = document.getElementById('tgl_tahun');
+  function syncDays() {
+    if (!selDay || !selMonth || !selYear) return;
+    var m = parseInt(selMonth.value, 10);
+    var y = parseInt(selYear.value, 10);
+    var max = m ? new Date(y || 2000, m, 0).getDate() : 31;
+    var cur = parseInt(selDay.value, 10);
+    Array.prototype.forEach.call(selDay.options, function (opt) {
+      var d = parseInt(opt.value, 10);
+      if (d) opt.disabled = d > max;
+    });
+    if (cur && cur > max) selDay.value = '';
+  }
+  if (selMonth && selYear) {
+    selMonth.addEventListener('change', syncDays);
+    selYear.addEventListener('change', syncDays);
+    syncDays();
+  }
 })();
 </script>
 <?php kaki() ?>
