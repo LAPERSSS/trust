@@ -35,6 +35,7 @@ function menu()
         echo '<div class="nav-admin-group" aria-label="Menu admin">';
         renderTautanMenu(['admin/index.php' => 'Kelola jadwal', 'admin/pengguna.php' => 'Pengguna'], $skrip);
         echo '</div>';
+        echo '<span class="nav-divider" aria-hidden="true"></span>';
     }
 
     renderTautanMenu(['jadwal-saya.php' => 'Jadwal saya', 'akun.php' => 'Akun'], $skrip);
@@ -50,6 +51,8 @@ function kepala($judul, $kelasMain = 'wadah admin')
     $kabar = $_SESSION['kabar'] ?? '';
     unset($_SESSION['kabar']);
     $modeAdmin = sedangDiAdmin();
+    $pengguna = penggunaAktif();
+    $adalahAdmin = $pengguna && $pengguna['peran'] === 'admin';
     ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -72,7 +75,7 @@ function kepala($judul, $kelasMain = 'wadah admin')
         <span class="hero-brand-text">
           <span class="hero-brand-label-row">
             <span class="hero-brand-label">Jadwal Pelatihan</span>
-            <?php if ($modeAdmin): ?>
+            <?php if ($adalahAdmin): ?>
               <span class="nav-admin-badge">Mode admin</span>
             <?php endif ?>
           </span>

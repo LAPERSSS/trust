@@ -48,13 +48,15 @@ $daftarJenis = kueri('SELECT id, nama, warna FROM jenis ORDER BY id')->fetchAll(
           <img class="hero-brand-logo" src="assets/img/logo-provinsi-jawa-tengah.png" alt="Logo Provinsi Jawa Tengah">
           <span class="hero-brand-divider" aria-hidden="true"></span>
           <span class="hero-brand-text">
-            <span class="hero-brand-label">Jadwal Pelatihan</span>
+            <span class="hero-brand-label-row">
+              <span class="hero-brand-label">Jadwal Pelatihan</span>
+              <?php if ($saya && $saya['peran'] === 'admin'): ?>
+                <span class="nav-admin-badge">Mode admin</span>
+              <?php endif ?>
+            </span>
             <span class="hero-brand-name"><?= e(NAMA_INSTANSI) ?></span>
           </span>
         </a>
-        <?php if ($saya && $saya['peran'] === 'admin'): ?>
-        <span class="nav-admin-badge">Mode admin</span>
-        <?php endif ?>
       </div>
       <nav class="menu" aria-label="Akun"><?php menu() ?></nav>
     </div>

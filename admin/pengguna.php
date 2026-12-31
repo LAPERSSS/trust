@@ -24,8 +24,8 @@ kepala('Pengguna');
 ?>
 <div class="admin-atas"><h1>Pengguna</h1></div>
 
-<div class="tabel">
-  <table>
+<div class="admin-users-table-wrap table-responsive">
+  <table class="admin-users-table">
     <thead>
       <tr>
         <th>Nama</th>
@@ -42,17 +42,23 @@ kepala('Pengguna');
         <td class="tgl"><?= formatTanggal($pengguna['dibuat']) ?></td>
         <td>
           <?php if ($pengguna['id'] === $saya['id']): ?>
-          <?= $pengguna['peran'] ?> (kamu)
+          <span class="admin-users-self-badge"><?= e(ucfirst($pengguna['peran'])) ?> (kamu)</span>
           <?php else: ?>
-          <form method="post" class="aksi-baris">
+          <form method="post" class="admin-users-actions">
             <?= inputCsrf() ?>
             <input type="hidden" name="id" value="<?= $pengguna['id'] ?>">
-            <select name="peran" aria-label="Peran <?= e($pengguna['nama']) ?>">
-              <option <?= $pengguna['peran'] === 'user' ? 'selected' : '' ?>>user</option>
-              <option <?= $pengguna['peran'] === 'admin' ? 'selected' : '' ?>>admin</option>
-            </select>
-            <button class="tombol">Simpan</button>
-            <button class="tombol bahaya" name="hapus" value="1"
+            <div class="admin-users-role" role="group" aria-label="Peran <?= e($pengguna['nama']) ?>">
+              <label class="admin-users-role-opt">
+                <input type="radio" name="peran" value="user"<?= $pengguna['peran'] === 'user' ? ' checked' : '' ?>>
+                <span class="admin-users-role-lbl is-user">User</span>
+              </label>
+              <label class="admin-users-role-opt">
+                <input type="radio" name="peran" value="admin"<?= $pengguna['peran'] === 'admin' ? ' checked' : '' ?>>
+                <span class="admin-users-role-lbl is-admin">Admin</span>
+              </label>
+            </div>
+            <button class="admin-users-save">Simpan</button>
+            <button class="admin-users-delete" name="hapus" value="1"
                     onclick="return confirm('Hapus akun ini beserta jadwal simpanannya?')">Hapus</button>
           </form>
           <?php endif ?>
